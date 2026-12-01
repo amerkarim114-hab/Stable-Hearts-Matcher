@@ -1,5 +1,84 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stable Hearts Matcher</title><style>*{margin:0;box-sizing:border-box}body{height:100vh;overflow:hidden;background:#0b0618;font-family:system-ui,sans-serif;color:#ffe4ef}canvas{position:fixed;inset:0}.brand{position:fixed;left:18px;top:12px;font-weight:800;letter-spacing:3px;color:#fff;z-index:3}h1{position:fixed;top:44px;left:0;right:0;text-align:center;font-size:clamp(18px,3.2vw,30px);z-index:3;text-shadow:0 0 14px #c9a7ff}#ui{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:min(620px,94%);background:#000a;border:1px solid #c9a7ff;border-radius:14px;padding:12px;z-index:3}#ui input{width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid #c9a7ff;background:#0008;color:#fff}#out{font-family:monospace;font-size:13px;white-space:pre-wrap;word-break:break-all;color:#c9a7ff;max-height:30vh;overflow:auto}#hint{font-size:12px;color:#caa}.credit{position:fixed;left:18px;bottom:6px;font-size:11px;color:#a98;z-index:3}</style></head><body><div class=brand>AMER KARIM</div><h1>Stable Hearts Matcher</h1><canvas id=c></canvas><div id=ui><div id=hint>Type any seed word. The same seed gives the same matches in every language.</div><input id=i1 placeholder="Seed word"><input id=i2 placeholder="" style="display:none"><div id=out></div></div><div class=credit>Gale-Shapley stable matching: six pairs find partners nobody wants to leave. Runs forever, state saved. Same algorithm as the Python/C++/Go/Java/JS code in the repo.</div>
-<script>
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stable Hearts Matcher</title><style>*{margin:0;box-sizing:border-box}body{height:100vh;overflow:hidden;background:#0b0618;font-family:system-ui,sans-serif;color:#ffe4ef}canvas{position:fixed;inset:0}.brand{position:fixed;left:18px;top:12px;font-weight:800;letter-spacing:3px;color:#fff;z-index:3}h1{position:fixed;top:44px;left:0;right:0;text-align:center;font-size:clamp(18px,3.2vw,30px);z-index:3;text-shadow:0 0 14px #c9a7ff}#ui{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:min(620px,94%);background:#000a;border:1px solid #c9a7ff;border-radius:14px;padding:12px;z-index:3}#ui input{width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid #c9a7ff;background:#0008;color:#fff}#out{font-family:monospace;font-size:13px;white-space:pre-wrap;word-break:break-all;color:#c9a7ff;max-height:30vh;overflow:auto}#hint{font-size:12px;color:#caa}.credit{position:fixed;left:18px;bottom:6px;font-size:11px;color:#a98;z-index:3}</style><style id=up>html{scroll-behavior:smooth}body{height:auto!important;overflow:auto!important;font-family:Tahoma,system-ui,sans-serif}
+body>h1{display:none}h1{position:static!important;margin:0}canvas{position:fixed;inset:0;z-index:0;opacity:.55}
+nav.top{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 18px;background:#000c;backdrop-filter:blur(6px);border-bottom:1px solid #ff8fa3}
+nav.top b{letter-spacing:3px;color:#fff}nav.top a{color:#ff8fa3;text-decoration:none;font-size:14px}nav.top button{margin-inline-start:auto;background:none;border:1px solid #ff8fa3;color:#ff8fa3;border-radius:8px;padding:3px 10px;cursor:pointer}
+.brand{display:none}main{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:20px 16px 60px;direction:rtl;line-height:1.95}
+section{background:#000a;border:1px solid #ffffff22;border-radius:16px;padding:22px;margin:22px 0}
+section h2{color:#ff8fa3;margin-bottom:10px;font-size:22px}section h3{margin:14px 0 6px;color:#fff;font-size:17px}
+.hero{text-align:center;padding:50px 10px}.hero h1{font-size:clamp(26px,6vw,46px);text-shadow:0 0 18px #ff8fa3}.hero p{max-width:640px;margin:12px auto}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.stats div{border:1px solid #ff8fa3;border-radius:12px;padding:8px 16px;text-align:center}.stats b{display:block;font-size:24px;color:#ff8fa3}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}td,th{border:1px solid #ffffff33;padding:6px 8px;text-align:center}th{color:#ff8fa3}
+details{border-top:1px solid #ffffff22;padding:8px 0}summary{cursor:pointer;color:#fff;font-weight:700}
+pre.code{direction:ltr;text-align:left;background:#000c;padding:12px;border-radius:10px;overflow:auto;font-size:12px;line-height:1.5;max-height:340px}
+#lab #ui{position:static!important;transform:none!important;width:100%!important;background:#0008}#lab{direction:ltr}
+.credit{position:static!important;text-align:center;padding:20px;color:#fff!important;font-size:13px!important;direction:ltr}.credit:before{content:"AMER KARIM \00b7  ";font-weight:800;letter-spacing:3px}
+body.light{background:#fff7fa!important;color:#222!important}body.light section{background:#fffe;color:#222}body.light h3,body.light summary,body.light nav.top b{color:#111}body.light nav.top{background:#fffd}</style></head><body><nav class=top><b>AMER KARIM</b><a href="#story">المشكلة</a><a href="#algo">الخوارزمية</a><a href="#real">في الحياة الحقيقية</a><a href="#fair">مين بيكسب؟</a><a href="#faq">أسئلة شائعة</a><a href="#lab">Lab</a><a href="#code">Code</a><button onclick="document.body.classList.toggle('light');localStorage.ak_theme=document.body.className">&#9788;</button></nav><main><section class=hero><h1>محقّق التوافق المستقر (Gale-Shapley)</h1><p>ست أزواج محتاجين يلاقوا شريك، وكل واحد عنده ترتيب تفضيلات. الخوارزمية بتطلّع توافق مفيش فيه اتنين يفضّلوا بعض على شركائهم.</p><div class=stats><div><b>1962</b>سنة نشر الخوارزمية</div><div><b>2012</b>جايزة نوبل في الاقتصاد</div><div><b>n²</b>أقصى عدد عروض</div></div></section><div class=brand>AMER KARIM</div><h1>Stable Hearts Matcher</h1><canvas id=c></canvas><div id=ui><div id=hint>Type any seed word. The same seed gives the same matches in every language.</div><input id=i1 placeholder="Seed word"><input id=i2 placeholder="" style="display:none"><div id=out></div></div><div class=credit>Gale-Shapley stable matching: six pairs find partners nobody wants to leave. Runs forever, state saved. Same algorithm as the Python/C++/Go/Java/JS code in the repo.</div>
+<section id="story"><h2>المشكلة</h2><p>عندنا مجموعتين متساويتين، ولكل فرد ترتيب بأفضل اختياراته. التوافق "المستقر" معناه إنه مفيش اتنين مش مع بعض، وكل واحد فيهم بيفضّل التاني على شريكه الحالي. لو فيه زوج زي ده، هيسيبوا شركائهم.</p></section><section id="algo"><h2>الخوارزمية</h2><ol><li>كل واحد حر في المجموعة الأولى بيعرض على أفضل واحد لسه ما عرضش عليه.</li><li>اللي استقبل العرض بياخده مؤقتًا لو كان حر، أو لو العارض أحسن من شريكه الحالي في ترتيبه.</li><li>اللي اترفض أو اتسابق بيرجع حر ويعرض على اللي بعده.</li><li>بنكرر لحد ما الكل يتوافق.</li></ol><p>الخوارزمية بتنتهي دايمًا، وفي أسوأ حالة بعد n² عرض.</p></section><section id="real"><h2>في الحياة الحقيقية</h2><ul><li>توزيع خريجي الطب على المستشفيات في الولايات المتحدة (NRMP).</li><li>توزيع الطلاب على المدارس في مدن كتير.</li><li>مطابقة المتبرعين بالكلى مع المرضى.</li></ul><p>ديفيد جيل ولويد شابلي نشروها سنة 1962، وشابلي وألفين روث خدوا جايزة نوبل في الاقتصاد سنة 2012 على التطبيقات.</p></section><section id="fair"><h2>مين بيكسب؟</h2><p>الجهة اللي بتعرض (المقترحين) بتاخد أفضل شريك ممكن في أي توافق مستقر، والجهة المستقبِلة بتاخد أسوأ شريك ممكن. جرّب تبدّل الأدوار في الكود وشوف الفرق.</p></section><section id="faq"><h2>أسئلة شائعة</h2><details><summary>التفضيلات جاية منين؟</summary><p>بتتولّد من رقم بذرة (seed) بمولّد خطي توافقي ومزج Fisher-Yates، فنفس الرقم يدي نفس النتيجة في اللغات الخمس.</p></details></section><section id=lab><h2>Lab</h2><div id=labhost></div></section><section id=code><h2>Code in 5 languages</h2><p>The same algorithm is in <code>code/</code> as Python, C++, Go, Java and JavaScript. A GitHub Action runs all five and checks that the output is identical.</p><pre class=code># Stable Hearts Matcher. Author: Amer Karim
+def rnd(s: int) -&gt; int:
+    return (s * 75 + 74) % 65537
+
+def hsh(w: str) -&gt; int:
+    h = 7
+    for i in range(len(w)):
+        h = (h * 31 + ord(w[i])) % 65537
+    return h
+
+def shuf(a: list, off: int, n: int, seed: int) -&gt; int:
+    j = n - 1
+    while j &gt; 0:
+        seed = rnd(seed)
+        k = seed % (j + 1)
+        t = a[off + j]
+        a[off + j] = a[off + k]
+        a[off + k] = t
+        j = j - 1
+    return seed
+
+def match(seed: int) -&gt; str:
+    n = 6
+    pm = [0] * 36
+    pw = [0] * 36
+    for i in range(n):
+        for j in range(n):
+            pm[i * n + j] = j
+            pw[i * n + j] = j
+    for i in range(n):
+        seed = shuf(pm, i * n, n, seed)
+        seed = shuf(pw, i * n, n, seed)
+    rank = [0] * 36
+    for w in range(n):
+        for j in range(n):
+            rank[w * n + pw[w * n + j]] = j
+    nxt = [0] * 6
+    hm = [99] * 6
+    wh = [99] * 6
+    for r in range(40):
+        for m in range(n):
+            if hm[m] == 99:
+                w = pm[m * n + nxt[m]]
+                nxt[m] = nxt[m] + 1
+                if wh[w] == 99:
+                    wh[w] = m
+                    hm[m] = w
+                else:
+                    cur = wh[w]
+                    if rank[w * n + m] &lt; rank[w * n + cur]:
+                        wh[w] = m
+                        hm[m] = w
+                        hm[cur] = 99
+    o = &quot;&quot;
+    for m in range(n):
+        o = o + &quot;A&quot; + str(m + 1) + &quot;-B&quot; + str(hm[m] + 1) + &quot; &quot;
+    return o
+
+def main():
+    print(match(hsh(&quot;moon&quot;)))
+    print(match(hsh(&quot;forever&quot;)))
+
+main()
+</pre></section><section id=out2><h2>Verified output</h2><p>Output of <code>python3 code/algo.py</code>. The C++, Go, Java and JavaScript versions print exactly the same text, and the GitHub Action checks that on every push.</p><pre class=code>A1-B1 A2-B6 A3-B4 A4-B2 A5-B5 A6-B3 
+A1-B2 A2-B5 A3-B6 A4-B3 A5-B4 A6-B1 
+</pre></section></main><script>
 function rnd(s) {
   return (((s * 75) + 74)%65537);
 }
@@ -87,4 +166,4 @@ document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!pau
 function F(){if(paused)return;T++;try{frame()}catch(e){}requestAnimationFrame(F)}
 if(Q.get('warm'))for(let i=0;i<+Q.get('warm');i++){T++;try{frame()}catch(e){}}
 F();
-</script></body></html>
+var u=document.getElementById('ui');if(u)document.getElementById('labhost').appendChild(u);if((localStorage.ak_theme||'').indexOf('light')>=0)document.body.classList.add('light');</script></body></html>
