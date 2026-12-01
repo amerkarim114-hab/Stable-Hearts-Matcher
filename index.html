@@ -1,0 +1,90 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stable Hearts Matcher</title><style>*{margin:0;box-sizing:border-box}body{height:100vh;overflow:hidden;background:#0b0618;font-family:system-ui,sans-serif;color:#ffe4ef}canvas{position:fixed;inset:0}.brand{position:fixed;left:18px;top:12px;font-weight:800;letter-spacing:3px;color:#fff;z-index:3}h1{position:fixed;top:44px;left:0;right:0;text-align:center;font-size:clamp(18px,3.2vw,30px);z-index:3;text-shadow:0 0 14px #c9a7ff}#ui{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:min(620px,94%);background:#000a;border:1px solid #c9a7ff;border-radius:14px;padding:12px;z-index:3}#ui input{width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid #c9a7ff;background:#0008;color:#fff}#out{font-family:monospace;font-size:13px;white-space:pre-wrap;word-break:break-all;color:#c9a7ff;max-height:30vh;overflow:auto}#hint{font-size:12px;color:#caa}.credit{position:fixed;left:18px;bottom:6px;font-size:11px;color:#a98;z-index:3}</style></head><body><div class=brand>AMER KARIM</div><h1>Stable Hearts Matcher</h1><canvas id=c></canvas><div id=ui><div id=hint>Type any seed word. The same seed gives the same matches in every language.</div><input id=i1 placeholder="Seed word"><input id=i2 placeholder="" style="display:none"><div id=out></div></div><div class=credit>Gale-Shapley stable matching: six pairs find partners nobody wants to leave. Runs forever, state saved. Same algorithm as the Python/C++/Go/Java/JS code in the repo.</div>
+<script>
+function rnd(s) {
+  return (((s * 75) + 74)%65537);
+}
+function hsh(w) {
+  let h = 7;
+  for (let i = 0; i < w.length; i++) {
+    h = (((h * 31) + w.charCodeAt(i))%65537);
+  }
+  return h;
+}
+function shuf(a, off, n, seed) {
+  let j = (n - 1);
+  while ((j > 0)) {
+    seed = rnd(seed);
+    let k = (seed%(j + 1));
+    let t = a[(off + j)];
+    a[(off + j)] = a[(off + k)];
+    a[(off + k)] = t;
+    j = (j - 1);
+  }
+  return seed;
+}
+function match(seed) {
+  let n = 6;
+  let pm = new Array(36).fill(0);
+  let pw = new Array(36).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      pm[((i * n) + j)] = j;
+      pw[((i * n) + j)] = j;
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    seed = shuf(pm, (i * n), n, seed);
+    seed = shuf(pw, (i * n), n, seed);
+  }
+  let rank = new Array(36).fill(0);
+  for (let w = 0; w < n; w++) {
+    for (let j = 0; j < n; j++) {
+      rank[((w * n) + pw[((w * n) + j)])] = j;
+    }
+  }
+  let nxt = new Array(6).fill(0);
+  let hm = new Array(6).fill(99);
+  let wh = new Array(6).fill(99);
+  for (let r = 0; r < 40; r++) {
+    for (let m = 0; m < n; m++) {
+      if ((hm[m] == 99)) {
+        let w = pm[((m * n) + nxt[m])];
+        nxt[m] = (nxt[m] + 1);
+        if ((wh[w] == 99)) {
+          wh[w] = m;
+          hm[m] = w;
+        } else {
+          let cur = wh[w];
+          if ((rank[((w * n) + m)] < rank[((w * n) + cur)])) {
+            wh[w] = m;
+            hm[m] = w;
+            hm[cur] = 99;
+          }
+        }
+      }
+    }
+  }
+  let o = "";
+  for (let m = 0; m < n; m++) {
+    o = (((((o + "A") + String((m + 1))) + "-B") + String((hm[m] + 1))) + " ");
+  }
+  return o;
+}
+
+const c=document.getElementById('c'),g=c.getContext('2d');let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+const K='ak_stable_hearts_matcher',Q=new URLSearchParams(location.search);let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}S.visits=(S.visits||0)+1;S.n=S.n||0;
+setInterval(()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},2000);
+const i1=document.getElementById('i1'),i2=document.getElementById('i2'),out=document.getElementById('out');
+const SAMPLES=[["moon"], ["forever"], ["stars"], ["home"]];let user=false,T=0,paused=false;
+function setIn(a,b){i1.value=a;i2.value=b||''}
+if(S.a!==undefined){setIn(S.a,S.b);user=true}else setIn(...SAMPLES[0]);
+function calc(){const a=i1.value,b=i2.value;S.a=a;S.b=b;try{out.textContent=(function(a,b){const m=match(hsh(a||'x')).trim().split(' ');return 'Stable pairs:\n'+m.join('   ');})(a,b)}catch(e){out.textContent='...'}}
+i1.oninput=i2.oninput=()=>{user=true;calc()};calc();
+setInterval(()=>{if(!user&&!paused){S.n++;const s=SAMPLES[S.n%SAMPLES.length];setIn(...s);calc();delete S.a}},6000);
+let ST=[];for(let i=0;i<160;i++)ST.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.3,p:Math.random()*6});
+function frame(){g.fillStyle='rgba(4,4,20,.35)';g.fillRect(0,0,W,H);ST.forEach(s=>{const a=.4+.6*Math.abs(Math.sin(T*.02+s.p));g.fillStyle='hsla(270,80%,85%,'+a+')';g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,7);g.fill()})}
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)requestAnimationFrame(F)});
+function F(){if(paused)return;T++;try{frame()}catch(e){}requestAnimationFrame(F)}
+if(Q.get('warm'))for(let i=0;i<+Q.get('warm');i++){T++;try{frame()}catch(e){}}
+F();
+</script></body></html>
